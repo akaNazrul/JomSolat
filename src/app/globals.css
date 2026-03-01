@@ -3,6 +3,11 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --emerald-50: #ecfdf5;
+  --emerald-100: #d1fae5;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
 }
 
 @theme inline {
@@ -12,15 +17,60 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Leaflet fixes */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Mosque marker glow effect */
+.mosque-marker {
+  transition: all 0.3s ease;
+}
+
+.mosque-marker-visited {
+  filter: drop-shadow(0 0 calc(var(--glow-opacity, 0.3) * 12px) rgba(16, 185, 129, var(--glow-opacity, 0.3)));
+}
+
+/* Lantern animations */
+@keyframes flicker {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.4)); }
+  50% { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.8)); }
+}
+
+@keyframes beacon-glow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 20px rgba(245, 158, 11, 1)); transform: scale(1.05); }
+}
+
+.lantern-dim { animation: flicker 2s ease-in-out infinite; }
+.lantern-glow { animation: pulse-glow 3s ease-in-out infinite; }
+.lantern-ornate { animation: pulse-glow 2s ease-in-out infinite; }
+.lantern-grand { animation: beacon-glow 2.5s ease-in-out infinite; }
+.lantern-beacon { animation: beacon-glow 2s ease-in-out infinite; }
+
+/* Hide scrollbar for mobile */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Animate in */
+@keyframes animate-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-in {
+  animation: animate-in 0.2s ease-out;
 }
