@@ -1,0 +1,161 @@
+
+> jomsolat@0.1.0 dev C:\JomSolat\jomsolat
+> next dev
+
+[32mΓ£ö[0m [33mConsole Ninja[0m extension is connected to [33mNext.js[0m, see [36mhttps://tinyurl.com/2vt8jxzw[0m
+ΓÜá Console Ninja Turbopack support is a PRO feature, [33mcurrently available to community users while in preview[0m
+Γû▓ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://100.102.62.77:3000
+- Environments: .env.local
+
+Γ£ô Starting...
+ΓÜá The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+Γ£ô Ready in 1414ms
+Error: ENVIRONMENT_FALLBACK: There is no `timeZone` configured, this can lead to markup mismatches caused by environment differences. Consider adding a global default: https://next-intl.dev/docs/configuration#time-zone
+    at TopNav (src\components\layout\top-nav.tsx:15:28)
+  13 |   const pathname = usePathname();
+  14 |   const { user, signOut } = useAuth();
+> 15 |   const t = useTranslations("nav");
+     |                            ^
+  16 |
+  17 |   const navLinks = [
+  18 |     { href: "/", label: t("home"), icon: Home }, {
+  code: 'ENVIRONMENT_FALLBACK',
+  originalMessage: 'There is no `timeZone` configured, this can lead to markup mismatches caused by environment differences. Consider adding a global default: https://next-intl.dev/docs/configuration#time-zone'
+}
+ GET / 200 in 4.1s (compile: 2.8s, proxy.ts: 858ms, render: 404ms)
+ GET /settings 200 in 987ms (compile: 535ms, proxy.ts: 417ms, render: 35ms)
+ GET /leaderboard 200 in 571ms (compile: 373ms, proxy.ts: 169ms, render: 28ms)
+ GET /map 200 in 1521ms (compile: 1376ms, proxy.ts: 119ms, render: 26ms)
+Overture Maps API failed, falling back to Overpass: TypeError: fetch failed
+    at async fetchOvertureMapsMosques (src\app\api\mosques\route.ts:49:20)
+    at async GET (src\app\api\mosques\route.ts:253:17)
+  47 |   url.searchParams.set("f", "geojson");
+  48 |
+> 49 |   const response = await fetch(url.toString(), {
+     |                    ^
+  50 |     headers: { Accept: "application/geo+json" },
+  51 |     signal: AbortSignal.timeout(30000),
+  52 |   }); {
+  [cause]: Error: getaddrinfo ENOTFOUND api.overturemaps.org
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.overturemaps.org'
+  }
+}
+Overture Maps API failed, falling back to Overpass: TypeError: fetch failed
+    at async fetchOvertureMapsMosques (src\app\api\mosques\route.ts:49:20)
+    at async GET (src\app\api\mosques\route.ts:253:17)
+  47 |   url.searchParams.set("f", "geojson");
+  48 |
+> 49 |   const response = await fetch(url.toString(), {
+     |                    ^
+  50 |     headers: { Accept: "application/geo+json" },
+  51 |     signal: AbortSignal.timeout(30000),
+  52 |   }); {
+  [cause]: Error: getaddrinfo ENOTFOUND api.overturemaps.org
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.overturemaps.org'
+  }
+}
+Overture Maps API failed, falling back to Overpass: TypeError: fetch failed
+    at async fetchOvertureMapsMosques (src\app\api\mosques\route.ts:49:20)
+    at async GET (src\app\api\mosques\route.ts:253:17)
+  47 |   url.searchParams.set("f", "geojson");
+  48 |
+> 49 |   const response = await fetch(url.toString(), {
+     |                    ^
+  50 |     headers: { Accept: "application/geo+json" },
+  51 |     signal: AbortSignal.timeout(30000),
+  52 |   }); {
+  [cause]: Error: getaddrinfo ENOTFOUND api.overturemaps.org
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.overturemaps.org'
+  }
+}
+Overture Maps API failed, falling back to Overpass: TypeError: fetch failed
+    at async fetchOvertureMapsMosques (src\app\api\mosques\route.ts:49:20)
+    at async GET (src\app\api\mosques\route.ts:253:17)
+  47 |   url.searchParams.set("f", "geojson");
+  48 |
+> 49 |   const response = await fetch(url.toString(), {
+     |                    ^
+  50 |     headers: { Accept: "application/geo+json" },
+  51 |     signal: AbortSignal.timeout(30000),
+  52 |   }); {
+  [cause]: Error: getaddrinfo ENOTFOUND api.overturemaps.org
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.overturemaps.org'
+  }
+}
+ GET /api/mosques?south=4.492863732666436&west=101.04546011479255&north=4.571916362737753&east=101.11035784744081 200 in 1520ms (compile: 3ms, proxy.ts: 65ms, render: 1452ms)
+Overture Maps API failed, falling back to Overpass: TypeError: fetch failed
+    at async fetchOvertureMapsMosques (src\app\api\mosques\route.ts:49:20)
+    at async GET (src\app\api\mosques\route.ts:253:17)
+  47 |   url.searchParams.set("f", "geojson");
+  48 |
+> 49 |   const response = await fetch(url.toString(), {
+     |                    ^
+  50 |     headers: { Accept: "application/geo+json" },
+  51 |     signal: AbortSignal.timeout(30000),
+  52 |   }); {
+  [cause]: Error: getaddrinfo ENOTFOUND api.overturemaps.org
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.overturemaps.org'
+  }
+}
+ GET /api/mosques?south=4.495025783874624&west=101.04870407660536&north=4.565430591925889&east=101.1065022632958 200 in 3.6s (compile: 4ms, proxy.ts: 148ms, render: 3.4s)
+Overture Maps API failed, falling back to Overpass: TypeError: fetch failed
+    at async fetchOvertureMapsMosques (src\app\api\mosques\route.ts:49:20)
+    at async GET (src\app\api\mosques\route.ts:253:17)
+  47 |   url.searchParams.set("f", "geojson");
+  48 |
+> 49 |   const response = await fetch(url.toString(), {
+     |                    ^
+  50 |     headers: { Accept: "application/geo+json" },
+  51 |     signal: AbortSignal.timeout(30000),
+  52 |   }); {
+  [cause]: Error: getaddrinfo ENOTFOUND api.overturemaps.org
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.overturemaps.org'
+  }
+}
+ GET /api/mosques?south=4.502551368037416&west=101.06009295353698&north=4.542595057764061&east=101.09296610722345 200 in 6.3s (compile: 263ms, proxy.ts: 80ms, render: 5.9s)
+Overture Maps API failed, falling back to Overpass: TypeError: fetch failed
+    at async fetchOvertureMapsMosques (src\app\api\mosques\route.ts:49:20)
+    at async GET (src\app\api\mosques\route.ts:253:17)
+  47 |   url.searchParams.set("f", "geojson");
+  48 |
+> 49 |   const response = await fetch(url.toString(), {
+     |                    ^
+  50 |     headers: { Accept: "application/geo+json" },
+  51 |     signal: AbortSignal.timeout(30000),
+  52 |   }); {
+  [cause]: Error: getaddrinfo ENOTFOUND api.overturemaps.org
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.overturemaps.org'
+  }
+}
+ GET /api/mosques?south=4.490445909853278&west=101.04191025335774&north=4.5778892721930475&east=101.11369647990938 200 in 926ms (compile: 3ms, proxy.ts: 77ms, render: 846ms)
+ΓÇëELIFECYCLEΓÇë Command failed with exit code 3221225786.

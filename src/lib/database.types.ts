@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type PrayerType = "fardhu" | "tarawih" | "sunat" | "tahajjud";
+export type PrayerType = "fardhu" | "tarawih" | "sunat" | "tahajjud" | "other";
 
 export interface Database {
   public: {
@@ -16,18 +16,24 @@ export interface Database {
           id: string;
           display_name: string;
           avatar_url: string | null;
+          theme: string | null;
+          locale: string | null;
           created_at: string;
         };
         Insert: {
           id: string;
           display_name: string;
           avatar_url?: string | null;
+          theme?: string | null;
+          locale?: string | null;
           created_at?: string;
         };
         Update: {
           id?: string;
           display_name?: string;
           avatar_url?: string | null;
+          theme?: string | null;
+          locale?: string | null;
           created_at?: string;
         };
         Relationships: [];
@@ -59,12 +65,61 @@ export interface Database {
         };
         Relationships: [];
       };
+      mosque_requests: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          lat: number;
+          lng: number;
+          address: string | null;
+          state: string | null;
+          status: "pending" | "approved" | "rejected";
+          admin_notes: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          lat: number;
+          lng: number;
+          address?: string | null;
+          state?: string | null;
+          status?: "pending" | "approved" | "rejected";
+          admin_notes?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          lat?: number;
+          lng?: number;
+          address?: string | null;
+          state?: string | null;
+          status?: "pending" | "approved" | "rejected";
+          admin_notes?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "mosque_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       prayer_logs: {
         Row: {
           id: string;
           user_id: string;
           mosque_id: string | null;
           prayer_type: PrayerType;
+          custom_prayer_type: string | null;
+          custom_mosque_name: string | null;
           rakaat: number;
           duration_mins: number | null;
           logged_at: string;
@@ -76,6 +131,8 @@ export interface Database {
           user_id: string;
           mosque_id?: string | null;
           prayer_type: PrayerType;
+          custom_prayer_type?: string | null;
+          custom_mosque_name?: string | null;
           rakaat: number;
           duration_mins?: number | null;
           logged_at: string;
@@ -87,6 +144,8 @@ export interface Database {
           user_id?: string;
           mosque_id?: string | null;
           prayer_type?: PrayerType;
+          custom_prayer_type?: string | null;
+          custom_mosque_name?: string | null;
           rakaat?: number;
           duration_mins?: number | null;
           logged_at?: string;

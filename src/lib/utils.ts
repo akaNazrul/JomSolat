@@ -21,12 +21,14 @@ export function formatTime(date: string | Date): string {
   }).format(new Date(date));
 }
 
-export function getPrayerTypeLabel(type: string): string {
+export function getPrayerTypeLabel(type: string, customLabel?: string | null): string {
+  if (type === "other" && customLabel) return customLabel;
   const labels: Record<string, string> = {
     fardhu: "Fardhu",
     tarawih: "Tarawih",
     sunat: "Sunat",
     tahajjud: "Tahajjud",
+    other: "Other",
   };
   return labels[type] || type;
 }
@@ -53,14 +55,22 @@ export function getHeatmapLevel(prayerCount: number): number {
   return 4; // 5+ bonus
 }
 
-export function getHeatmapColor(level: number): string {
-  const colors: Record<number, string> = {
+export function getHeatmapColor(level: number, dark = false): string {
+  const lightColors: Record<number, string> = {
     0: "#e5e7eb", // light grey
     1: "#bfdbfe", // pale blue
     2: "#60a5fa", // medium blue
     3: "#2563eb", // deep blue
     4: "#f59e0b", // gold highlight
   };
+  const darkColors: Record<number, string> = {
+    0: "#374151", // dark grey
+    1: "#1e3a5f", // dark blue
+    2: "#2563eb", // medium blue
+    3: "#3b82f6", // brighter blue
+    4: "#f59e0b", // gold highlight
+  };
+  const colors = dark ? darkColors : lightColors;
   return colors[level] || colors[0];
 }
 
@@ -82,4 +92,23 @@ export function isSameDay(d1: Date, d2: Date): boolean {
     d1.getMonth() === d2.getMonth() &&
     d1.getDate() === d2.getDate()
   );
+}
+
+/**
+ * Haversine distance between two lat/lng points in meters.
+ */
+export function distanceMeters(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number
+): number {
+  const R = 6371000; // Earth radius in meters
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }

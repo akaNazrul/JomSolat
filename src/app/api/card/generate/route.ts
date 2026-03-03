@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import satori, { type SatoriNode } from "satori";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
   try {
+    // Authenticate user
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
-    const { prayer_type, rakaat, mosque_name, logged_at, display_name, photo_url } = body;
+    const { prayer_type, rakaat, mosque_name, logged_at, display_name, photo_url, custom_prayer_type } = body;
 
     const date = new Date(logged_at);
     const dateStr = date.toLocaleDateString("en-MY", {
@@ -24,6 +35,7 @@ export async function POST(request: NextRequest) {
       tarawih: "Tarawih",
       sunat: "Sunat",
       tahajjud: "Tahajjud",
+      other: custom_prayer_type || "Other",
     };
 
     const prayerEmoji: Record<string, string> = {
@@ -31,6 +43,7 @@ export async function POST(request: NextRequest) {
       tarawih: "🌙",
       sunat: "☀️",
       tahajjud: "🌟",
+      other: "🤲",
     };
 
     // Generate card using Satori (HTML/CSS -> SVG)

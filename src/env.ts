@@ -9,6 +9,7 @@ export const env = createEnv({
     CLOUDFLARE_R2_BUCKET_NAME: z.string().min(1).optional(),
     CLOUDFLARE_R2_ENDPOINT: z.string().url().optional(),
     TARTEEL_API_KEY: z.string().min(1).optional(),
+    HUGGINGFACE_API_TOKEN: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
@@ -22,6 +23,7 @@ export const env = createEnv({
     CLOUDFLARE_R2_BUCKET_NAME: process.env.CLOUDFLARE_R2_BUCKET_NAME,
     CLOUDFLARE_R2_ENDPOINT: process.env.CLOUDFLARE_R2_ENDPOINT,
     TARTEEL_API_KEY: process.env.TARTEEL_API_KEY,
+    HUGGINGFACE_API_TOKEN: process.env.HUGGINGFACE_API_TOKEN,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,

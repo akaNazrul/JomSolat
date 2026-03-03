@@ -18,7 +18,7 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
       />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <div
-          className="relative bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto animate-in fade-in-0 zoom-in-95"
+          className="relative bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto animate-in fade-in-0 zoom-in-95 dark:bg-gray-900 dark:shadow-gray-950/50"
           onClick={(e) => e.stopPropagation()}
         >
           {children}
@@ -37,7 +37,7 @@ function DialogTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingEl
 }
 
 function DialogDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-sm text-gray-500", className)} {...props} />;
+  return <p className={cn("text-sm text-gray-500 dark:text-gray-400", className)} {...props} />;
 }
 
 function DialogContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

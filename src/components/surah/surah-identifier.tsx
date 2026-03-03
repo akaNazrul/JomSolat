@@ -189,15 +189,15 @@ export default function SurahIdentifier() {
 
           {state === "processing" && (
             <div className="flex flex-col items-center gap-3">
-              <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
                 <Loader2 className="h-8 w-8 text-emerald-600 animate-spin" />
               </div>
-              <p className="text-sm text-gray-500">Identifying surah...</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Identifying surah...</p>
             </div>
           )}
 
           {state === "idle" && !result && !error && (
-            <p className="text-sm text-gray-500 text-center">
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
               Tap the microphone and recite 10-30 seconds of a surah
             </p>
           )}
@@ -205,7 +205,7 @@ export default function SurahIdentifier() {
 
         {/* Error */}
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 text-red-700 rounded-lg text-sm">
+          <div className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-lg text-sm">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <p>{error}</p>
           </div>
@@ -214,28 +214,28 @@ export default function SurahIdentifier() {
         {/* Result */}
         {result && (
           <div className="space-y-3 animate-in">
-            <div className="text-center p-4 bg-emerald-50 rounded-lg">
-              <p className="text-lg font-bold text-emerald-700">
+            <div className="text-center p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+              <p className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
                 {result.surah_name}
               </p>
-              <p className="text-sm text-emerald-600">
+              <p className="text-sm text-emerald-600 dark:text-emerald-500">
                 Surah #{result.surah_number}
               </p>
               <Badge
-                variant={result.confidence > 0.7 ? "default" : "outline"}
+                variant={result.confidence > 70 ? "default" : "outline"}
                 className="mt-2"
               >
-                {Math.round(result.confidence * 100)}% confidence
+                {Math.round(result.confidence)}% confidence
               </Badge>
             </div>
 
             {result.ayah && (
-              <div className="p-3 bg-gray-50 rounded-lg">
+              <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <p className="text-right text-lg font-arabic leading-relaxed" dir="rtl">
                   {result.ayah}
                 </p>
                 {result.translation && (
-                  <p className="text-sm text-gray-500 mt-2 italic">
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 italic">
                     {result.translation}
                   </p>
                 )}

@@ -31,10 +31,10 @@ export async function POST(request: NextRequest) {
     const existing = rawExisting as { id: string; current_streak: number; longest_streak: number; last_visit: string } | null;
 
     if (existing) {
-      const lastVisit = new Date(existing.last_visit);
-      const todayDate = new Date(today);
+      // Normalize both dates to YYYY-MM-DD strings for timezone-safe comparison
+      const lastVisitDate = existing.last_visit.split("T")[0];
       const diffDays = Math.floor(
-        (todayDate.getTime() - lastVisit.getTime()) / (1000 * 60 * 60 * 24)
+        (new Date(today).getTime() - new Date(lastVisitDate).getTime()) / (1000 * 60 * 60 * 24)
       );
 
       if (diffDays === 0) {

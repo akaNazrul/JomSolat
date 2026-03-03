@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
+import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
 import { getLanternStage, formatDate, getPrayerTypeLabel } from "@/lib/utils";
 import PrayerHeatmap from "@/components/heatmap/prayer-heatmap";
-import SurahIdentifier from "@/components/surah/surah-identifier";
 import {
   Card,
   CardContent,
@@ -17,31 +17,24 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   User,
-  Calendar,
   Flame,
-  MapPin,
-  BookOpen,
   LogOut,
-  Edit3,
-  Check,
-  X,
+  Settings,
+  Camera,
+  Mail,
 } from "lucide-react";
 import { toast } from "sonner";
-
-type Tab = "overview" | "heatmap" | "surah";
+import { useTranslations } from "next-intl";
 
 export default function ProfilePage() {
   const { user, loading: authLoading, signOut } = useAuth();
   const supabase = createClient();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
-  const [isEditing, setIsEditing] = useState(false);
-  const [editName, setEditName] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("profile");
 
   // Fetch user profile
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -134,25 +127,72 @@ export default function ProfilePage() {
     enabled: !!user,
   });
 
-  // Update profile mutation
-  const updateProfile = useMutation({
-    mutationFn: async (displayName: string) => {
+  // Upload avatar
+  const uploadAvatar = useMutation({
+    mutationFn: async (file: File) => {
       if (!user) throw new Error("Not authenticated");
+      if (!file.type.startsWith("image/")) throw new Error("Only image files are allowed");
+      if (file.size > 5 * 1024 * 1024) throw new Error("Image must be less than 5 MB");
+
+      const ext = file.name.split(".").pop() || "jpg";
+      const filename = `avatars/${user.id}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("prayer-photos")
+        .upload(filename, file, { contentType: file.type, upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("prayer-photos").getPublicUrl(filename);
+
+      const { error: updateError } = await supabase
+        .from("users")
+        .update({ avatar_url: publicUrl })
+        .eq("id", user.id);
+
+      if (updateError) throw updateError;
+      return publicUrl;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      toast.success("Profile picture updated");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to upload profile picture");
+    },
+  });
+
+  // Use Gmail (Google) avatar
+  const useGmailAvatar = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Not authenticated");
+      const googleAvatarUrl =
+        user.user_metadata?.avatar_url ||
+        user.user_metadata?.picture;
+      if (!googleAvatarUrl) throw new Error("No Google profile picture found");
+
       const { error } = await supabase
         .from("users")
-        .update({ display_name: displayName })
+        .update({ avatar_url: googleAvatarUrl })
         .eq("id", user.id);
+
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
-      setIsEditing(false);
-      toast.success("Profile updated!");
+      toast.success("Switched to Gmail profile picture");
     },
-    onError: () => {
-      toast.error("Failed to update profile");
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to use Gmail picture");
     },
   });
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) uploadAvatar.mutate(file);
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -178,18 +218,12 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
-        <User className="h-12 w-12 mx-auto text-gray-300 mb-4" />
-        <h2 className="text-xl font-semibold mb-2">Sign in to view your profile</h2>
-        <p className="text-gray-500">Track your prayers, streaks, and progress.</p>
+        <User className="h-12 w-12 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+        <h2 className="text-xl font-semibold mb-2">{t("signInToView")}</h2>
+        <p className="text-gray-500 dark:text-gray-400">{t("trackPrayers")}</p>
       </div>
     );
   }
-
-  const tabs: { value: Tab; label: string; icon: React.ReactNode }[] = [
-    { value: "overview", label: "Overview", icon: <User className="h-4 w-4" /> },
-    { value: "heatmap", label: "Heatmap", icon: <Calendar className="h-4 w-4" /> },
-    { value: "surah", label: "AI Surah", icon: <BookOpen className="h-4 w-4" /> },
-  ];
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-2xl space-y-6">
@@ -197,54 +231,59 @@ export default function ProfilePage() {
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16">
-              <AvatarImage src={profile?.avatar_url || undefined} />
-              <AvatarFallback className="text-lg">
-                {(profile?.display_name || user.email || "U")[0].toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className="h-16 w-16">
+                <AvatarImage src={profile?.avatar_url || undefined} />
+                <AvatarFallback className="text-lg">
+                  {(profile?.display_name || user.email || "U")[0].toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadAvatar.isPending}
+                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                title="Upload photo"
+              >
+                <Camera className="h-3.5 w-3.5" />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+            </div>
             <div className="flex-1">
-              {isEditing ? (
-                <div className="flex items-center gap-2">
-                  <Input
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    className="h-8 text-sm"
-                    autoFocus
-                  />
-                  <button
-                    onClick={() => updateProfile.mutate(editName)}
-                    className="text-emerald-600 hover:text-emerald-700"
-                  >
-                    <Check className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={() => setIsEditing(false)}
-                    className="text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <h1 className="text-xl font-bold">
-                    {profile?.display_name || "User"}
-                  </h1>
-                  <button
-                    onClick={() => {
-                      setEditName(profile?.display_name || "");
-                      setIsEditing(true);
-                    }}
-                    className="text-gray-400 hover:text-gray-600"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-              <p className="text-sm text-gray-500">{user.email}</p>
-              <p className="text-xs text-gray-400">
-                Joined {profile?.created_at ? formatDate(profile.created_at) : "recently"}
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-bold">
+                  {profile?.display_name || "User"}
+                </h1>
+                <Link
+                  href="/settings"
+                  className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                  title="Edit in Settings"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">
+                {t("joined")} {profile?.created_at ? formatDate(profile.created_at) : t("recently")}
               </p>
+              {(uploadAvatar.isPending || useGmailAvatar.isPending) && (
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">{t("updatingPhoto")}</p>
+              )}
+              {(user.user_metadata?.avatar_url || user.user_metadata?.picture) && (
+                <button
+                  onClick={() => useGmailAvatar.mutate()}
+                  disabled={useGmailAvatar.isPending}
+                  className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 mt-1 disabled:opacity-50"
+                >
+                  <Mail className="h-3 w-3" />
+                  Use Gmail photo
+                </button>
+              )}
             </div>
           </div>
         </CardContent>
@@ -257,7 +296,7 @@ export default function ProfilePage() {
             <p className="text-2xl font-bold text-emerald-600">
               {stats?.totalPrayers || 0}
             </p>
-            <p className="text-xs text-gray-500">Prayers</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t("prayers")}</p>
           </CardContent>
         </Card>
         <Card>
@@ -265,7 +304,7 @@ export default function ProfilePage() {
             <p className="text-2xl font-bold text-blue-600">
               {stats?.totalRakaat || 0}
             </p>
-            <p className="text-xs text-gray-500">Total Rakaat</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Total Rakaat</p>
           </CardContent>
         </Card>
         <Card>
@@ -273,7 +312,7 @@ export default function ProfilePage() {
             <p className="text-2xl font-bold text-purple-600">
               {stats?.uniqueMosques || 0}
             </p>
-            <p className="text-xs text-gray-500">Mosques</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t("mosques")}</p>
           </CardContent>
         </Card>
         <Card>
@@ -284,32 +323,13 @@ export default function ProfilePage() {
                 {stats?.currentStreak || 0}
               </p>
             </div>
-            <p className="text-xs text-gray-500">Current Streak</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t("currentStreak")}</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 border-b">
-        {tabs.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => setActiveTab(tab.value)}
-            className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === tab.value
-                ? "border-emerald-600 text-emerald-600"
-                : "border-transparent text-gray-500 hover:text-gray-700"
-            }`}
-          >
-            {tab.icon}
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Tab Content */}
-      {activeTab === "overview" && (
-        <div className="space-y-4">
+      {/* Overview Content */}
+      <div className="space-y-4">
           {/* Current Lantern */}
           {stats?.currentStreak !== undefined && stats.currentStreak > 0 && (
             <Card>
@@ -329,7 +349,7 @@ export default function ProfilePage() {
                   <p className="font-medium">
                     {getLanternStage(stats.currentStreak).name}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     {getLanternStage(stats.currentStreak).description}
                   </p>
                 </div>
@@ -343,12 +363,12 @@ export default function ProfilePage() {
           {/* Recent Prayers */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Recent Prayers</CardTitle>
+              <CardTitle className="text-base">{t("recentPrayers")}</CardTitle>
             </CardHeader>
             <CardContent>
               {(!recentPrayers || recentPrayers.length === 0) ? (
-                <p className="text-sm text-gray-500 py-4 text-center">
-                  No prayers logged yet
+                <p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">
+                  {t("noPrayersYet")}
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -357,17 +377,17 @@ export default function ProfilePage() {
                     return (
                       <div
                         key={prayer.id}
-                        className="flex items-center justify-between py-2 border-b last:border-0"
+                        className="flex items-center justify-between py-2 border-b last:border-0 dark:border-gray-700"
                       >
                         <div>
                           <p className="text-sm font-medium">
                             {getPrayerTypeLabel(prayer.prayer_type)}
                           </p>
-                          <p className="text-xs text-gray-500">
-                            {mosqueData?.name || "No mosque"} · {prayer.rakaat} rakaat
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {mosqueData?.name || t("noMosque")} · {prayer.rakaat} rakaat
                           </p>
                         </div>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-400 dark:text-gray-500">
                           {formatDate(prayer.logged_at)}
                         </p>
                       </div>
@@ -377,32 +397,26 @@ export default function ProfilePage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Prayer Heatmap */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">{t("prayerActivity")}</CardTitle>
+              <CardDescription>
+                Your prayer frequency throughout {new Date().getFullYear()}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PrayerHeatmap data={heatmapData || []} />
+            </CardContent>
+          </Card>
         </div>
-      )}
-
-      {activeTab === "heatmap" && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Prayer Activity</CardTitle>
-            <CardDescription>
-              Your prayer frequency throughout {new Date().getFullYear()}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PrayerHeatmap data={heatmapData || []} />
-          </CardContent>
-        </Card>
-      )}
-
-      {activeTab === "surah" && (
-        <SurahIdentifier />
-      )}
 
       {/* Sign Out */}
       <Button
         variant="outline"
         onClick={handleSignOut}
-        className="w-full text-red-600 hover:text-red-700 hover:bg-red-50"
+        className="w-full text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
       >
         <LogOut className="h-4 w-4 mr-2" />
         Sign Out

@@ -121,7 +121,10 @@ function matchSurahFromText(text: string): {
 
   for (const surah of commonSurahs) {
     for (const keyword of surah.keywords) {
-      if (lowerText.includes(keyword)) {
+      // Use word-boundary regex to avoid substring false positives
+      // e.g. "nas" should not match "insana" or "nasib"
+      const regex = new RegExp(`\\b${keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      if (regex.test(lowerText)) {
         return {
           name: surah.name,
           arabic: surah.arabic,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTheme } from "next-themes";
 import { getHeatmapLevel, getHeatmapColor } from "@/lib/utils";
 
 interface HeatmapDay {
@@ -18,6 +19,8 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 export default function PrayerHeatmap({ data, year }: PrayerHeatmapProps) {
   const currentYear = year || new Date().getFullYear();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   const { weeks, monthLabels } = useMemo(() => {
     const startDate = new Date(currentYear, 0, 1);
@@ -125,7 +128,7 @@ export default function PrayerHeatmap({ data, year }: PrayerHeatmapProps) {
             if (!isInYear) return null;
 
             const level = getHeatmapLevel(day.count);
-            const color = getHeatmapColor(level);
+            const color = getHeatmapColor(level, isDark);
 
             return (
               <rect
@@ -136,7 +139,7 @@ export default function PrayerHeatmap({ data, year }: PrayerHeatmapProps) {
                 height={cellSize}
                 rx={2}
                 fill={color}
-                className="transition-all duration-150 hover:stroke-gray-600 hover:stroke-1 cursor-pointer"
+                className="transition-all duration-150 hover:stroke-gray-600 dark:hover:stroke-gray-300 hover:stroke-1 cursor-pointer"
               >
                 <title>
                   {day.dateStr}: {day.count} prayer{day.count !== 1 ? "s" : ""}
@@ -163,7 +166,7 @@ export default function PrayerHeatmap({ data, year }: PrayerHeatmapProps) {
             width={cellSize}
             height={cellSize}
             rx={2}
-            fill={getHeatmapColor(level)}
+            fill={getHeatmapColor(level, isDark)}
           />
         ))}
         <text
